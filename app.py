@@ -1,20 +1,26 @@
-import pandas as pd
 import streamlit as st
+import  pandas as pd
+from src.data_prep import preprocess
+from src.helper import medal_tally,country_year_list
 
-from Data.models.src.data_prep import preprocess
-from Data.models.src.hepler import medal_tally
+df = pd.read_csv('Data/athlete_events.csv')
+df_region = pd.read_csv('Data/noc_regions.csv')
 
-df = preprocess()
+df =  preprocess(df,df_region)
 
-user_menu = st.sidebar.radio(
+user_menu =  st.sidebar.radio(
     'Select an Option',
-    ('Medal Tally','Overall Analysis','Country-wise Analysis','Athlete-wise Analysis')
+    ('Medal Tally','Overall Analysis','Country wise Analysis','Athlete wise Analysis')
+
 )
 
 st.dataframe(df)
+
 if user_menu=='Medal Tally':
-   medal_tally_df = medal_tally(df)
-  
+    st.header("Medal Tally")
+    years,country = country_year_list(df)
+    selected_year = st.sidebar.selectbox("Select year",years)
 
-
-   st.dataframe(medal_tally_df)
+    selected_country = st.sidebar.selectbox("Select country",country)
+    medal = medal_tally(df)
+    st.dataframe(medal)
